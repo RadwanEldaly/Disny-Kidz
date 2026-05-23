@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الطلبات | Order System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"></div>
+    <div class="logo-text">
+      <span class="logo-ar">Disney Kidz</span>
+      <span class="logo-en">Kids Fashion</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">⊞</span>
+      <span class="nav-label-ar">لوحة التحكم</span>
+      <span class="nav-label-en">Dashboard</span>
+    </a>
+    <a class="nav-item" data-page="orders" onclick="navigate('orders')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label-ar">الطلبات</span>
+      <span class="nav-label-en">Orders</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="lang-toggle" onclick="toggleLang()">
+      <span class="lang-ar">English</span>
+      <span class="lang-en">عربي</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title">
+      <span class="page-title-ar" id="pageTitleAr">لوحة التحكم</span>
+      <span class="page-title-en" id="pageTitleEn">Dashboard</span>
+    </div>
+    <button class="add-btn" onclick="openAddModal()">
+      <span>+</span>
+      <span class="btn-label-ar">إضافة طلب</span>
+      <span class="btn-label-en">Add Order</span>
+    </button>
+    <button class="add-btn" onclick="importCSV()">
+      <span>⬆️</span>
+      <span class="btn-label-ar">استيراد CSV</span>
+      <span class="btn-label-en">Import CSV</span>
+    </button>
+    <button class="add-btn" onclick="downloadCsvTemplate()">
+      <span>📄</span>
+      <span class="btn-label-ar">نموذج CSV</span>
+      <span class="btn-label-en">CSV Template</span>
+    </button>
+    <input type="file" id="csvImportInput" accept=".csv" style="display:none" onchange="handleCSVSelected(event)" />
+  </header>
+
+  <!-- ─── DASHBOARD PAGE ─── -->
+  <section class="page active" id="page-dashboard">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card primary">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <p class="stat-label-ar">دخل الشهر الحالي</p>
+          <p class="stat-label-en">Monthly Income</p>
+          <h2 class="stat-value" id="monthlyIncome">0 <span>جنيه</span></h2>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+          <p class="stat-label-ar">طلبات الشهر</p>
+          <p class="stat-label-en">Monthly Orders</p>
+          <h2 class="stat-value" id="monthlyOrders">0</h2>
+        </div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <p class="stat-label-ar">تم الدفع</p>
+          <p class="stat-label-en">Paid</p>
+          <h2 class="stat-value" id="paidCount">0</h2>
+        </div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-info">
+          <p class="stat-label-ar">لم يتم الدفع</p>
+          <p class="stat-label-en">Pending</p>
+          <h2 class="stat-value" id="pendingCount">0</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS CARDS -->
+    <div class="section-header">
+      <h3>
+        <span class="ar">آخر الطلبات</span>
+        <span class="en">Recent Orders</span>
+      </h3>
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all" onclick="filterOrders('all',this)">
+          <span class="ar">الكل</span><span class="en">All</span>
+        </button>
+        <button class="filter-tab" data-filter="paid" onclick="filterOrders('paid',this)">
+          <span class="ar">مدفوع</span><span class="en">Paid</span>
+        </button>
+        <button class="filter-tab" data-filter="pending" onclick="filterOrders('pending',this)">
+          <span class="ar">معلق</span><span class="en">Pending</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="orders-grid" id="ordersGrid">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p class="ar">جاري التحميل...</p>
+        <p class="en">Loading...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ORDERS PAGE ─── -->
+  <section class="page" id="page-orders">
+    <div class="section-header">
+      <h3>
+        <span class="ar">جميع الطلبات</span>
+        <span class="en">All Orders</span>
+      </h3>
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all" onclick="filterOrders2('all',this)">
+          <span class="ar">الكل</span><span class="en">All</span>
+        </button>
+        <button class="filter-tab" data-filter="paid" onclick="filterOrders2('paid',this)">
+          <span class="ar">مدفوع</span><span class="en">Paid</span>
+        </button>
+        <button class="filter-tab" data-filter="pending" onclick="filterOrders2('pending',this)">
+          <span class="ar">معلق</span><span class="en">Pending</span>
+        </button>
+      </div>
+    </div>
+    <div class="orders-grid" id="ordersGrid2">
+      <div class="loading-state">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════ ADD/EDIT MODAL ══════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+
+    <div class="modal-header">
+      <h2>
+        <span class="ar" id="modalTitleAr">إضافة طلب جديد</span>
+        <span class="en" id="modalTitleEn">New Order</span>
+      </h2>
+      <button class="modal-close" onclick="closeModalNow()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <input type="hidden" id="editOrderId" value="" />
+
+      <!-- Customer Name -->
+      <div class="form-group">
+        <label>
+          <span class="ar">اسم العميل</span>
+          <span class="en">Customer Name</span>
+        </label>
+        <input type="text" id="customerName" placeholder="اسم العميل / Customer Name" />
+      </div>
+
+      <!-- Payment Status -->
+      <div class="form-group">
+        <label>
+          <span class="ar">حالة الدفع</span>
+          <span class="en">Payment Status</span>
+        </label>
+        <div class="status-toggle">
+          <button class="status-btn active" data-status="pending" onclick="selectStatus('pending',this)">
+            <span class="ar">⏳ لم يتم الدفع</span>
+            <span class="en">⏳ Pending</span>
+          </button>
+          <button class="status-btn" data-status="paid" onclick="selectStatus('paid',this)">
+            <span class="ar">✅ تم الدفع</span>
+            <span class="en">✅ Paid</span>
+          </button>
+        </div>
+        <input type="hidden" id="paymentStatus" value="pending" />
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group">
+        <label>
+          <span class="ar">ملاحظات</span>
+          <span class="en">Notes</span>
+        </label>
+        <textarea id="orderNotes" rows="2" placeholder="ملاحظات / Notes"></textarea>
+      </div>
+
+      <!-- Products -->
+      <div class="form-group">
+        <label>
+          <span class="ar">المنتجات</span>
+          <span class="en">Products</span>
+        </label>
+        <div class="items-container" id="itemsContainer"></div>
+        <button class="add-item-btn" onclick="addItemRow()">
+          <span class="ar">+ إضافة منتج</span>
+          <span class="en">+ Add Product</span>
+        </button>
+      </div>
+
+      <!-- Total -->
+      <div class="total-display">
+        <span class="ar">الإجمالي:</span>
+        <span class="en">Total:</span>
+        <strong id="modalTotal">0</strong>
+        <span class="ar"> جنيه</span>
+        <span class="en"> EGP</span>
+      </div>
+
+      <!-- Images -->
+      <div class="form-group" id="imagesSection">
+        <label>
+          <span class="ar">صور المنتجات</span>
+          <span class="en">Product Images</span>
+        </label>
+        <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('imageInput').click()">
+          <input type="file" id="imageInput" multiple accept="image/*" onchange="handleImageSelect(this)" hidden />
+          <div class="upload-placeholder">
+            <span class="upload-icon">📷</span>
+            <p class="ar">اضغط لرفع الصور</p>
+            <p class="en">Click to upload images</p>
+          </div>
+        </div>
+        <div class="images-preview" id="imagesPreview"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModalNow()">
+        <span class="ar">إلغاء</span>
+        <span class="en">Cancel</span>
+      </button>
+      <button class="btn-save" onclick="saveOrder()">
+        <span class="ar">حفظ الطلب</span>
+        <span class="en">Save Order</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ORDER DETAIL MODAL ══════════════ -->
+<div class="modal-overlay" id="detailOverlay" onclick="closeDetail(event)">
+  <div class="modal detail-modal" id="detailModal">
+    <div class="modal-header">
+      <h2 id="detailCustomerName">—</h2>
+      <button class="modal-close" onclick="closeDetailNow()">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeDetailNow()">
+        <span class="ar">إغلاق</span><span class="en">Close</span>
+      </button>
+      <button class="btn-edit" onclick="editFromDetail()">
+        <span class="ar">✏️ تعديل</span><span class="en">✏️ Edit</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
