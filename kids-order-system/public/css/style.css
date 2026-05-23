@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════ */
 
 :root {
-  --primary:        #380369;
+  --primary:        #8e62b7e6;
   --primary-light:  #5a0fa8;
   --primary-dark:   #25044a;
   --primary-faint:  #f3e8ff;
@@ -13,7 +13,7 @@
   --white:          #ffffff;
   --off-white:      #fafafa;
   --gray-100:       #f4f4f6;
-  --gray-200:       #e8e8ed;
+  --gray-200:       #a073f9;
   --gray-400:       #a0a0b0;
   --gray-600:       #5a5a72;
   --gray-800:       #1e1e2e;
